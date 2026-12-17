@@ -1,0 +1,47 @@
+name: Build Scriptora
+on:
+  workflow_dispatch:        # pornești manual din tab-ul Actions
+  push:
+    tags: ['v*']            # sau automat când creezi un tag (ex. v1.1.0)
+jobs:
+  build:                    # Linux (AppImage), Windows 10/11 (.exe), macOS (.dmg)
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install flask pyinstaller
+      - run: npm install --save-dev electron electron-builder
+      - run: npm run server
+      - run: npm run dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scriptora-${{ matrix.os }}
+          path: |
+            dist/*.AppImage
+            dist/*.exe
+            dist/*.dmg
+          if-no-files-found: error
+  windows7:                 # Windows 7 / 8 / 8.1: Electron 22 (ultimul compatibil) + Python 3.8
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.8' }
+      - run: pip install "flask<3.1" "pyinstaller==5.13.2"
+      - run: npm install --save-dev electron@22.3.27 electron-builder
+      - run: npm run server
+      - run: npm run dist:win7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scriptora-windows7
+          path: dist-win7/*.exe
+          if-no-files-found: error

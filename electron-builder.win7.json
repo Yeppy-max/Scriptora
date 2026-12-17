@@ -1,0 +1,38 @@
+{
+  "appId": "ro.scriptora.app",
+  "productName": "Scriptora",
+  "copyright": "Scriptora",
+  "electronVersion": "22.3.27",
+  "directories": {
+    "output": "dist-win7"
+  },
+  "files": [
+    "main.js",
+    "splash.html",
+    "package.json",
+    "build/icon.png",
+    "build/logo-splash.png"
+  ],
+  "extraResources": [
+    {
+      "from": "server-dist/",
+      "to": "."
+    }
+  ],
+  "win": {
+    "target": [
+      "nsis",
+      "portable"
+    ],
+    "icon": "build/icon.ico"
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "shortcutName": "Scriptora",
+    "artifactName": "Scriptora-Win7-Setup-${version}.${ext}"
+  },
+  "portable": {
+    "artifactName": "Scriptora-Win7-Portable-${version}.${ext}"
+  }
+}
